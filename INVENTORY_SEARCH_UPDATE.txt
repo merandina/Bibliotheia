@@ -1,0 +1,30 @@
+BIBLIOTHEIA — SEARCH, ORDER TRACKING AND INVENTORY UPDATE
+
+This update includes:
+- Admin search across products, categories, users, orders, print orders, reviews, submissions and inventory.
+- Section-level search boxes on each admin management screen.
+- Customer My Orders search and order-detail delivery status for READER and AUTHOR accounts.
+- Review search on public product details.
+- Inventory management for physical PRINT and MERCH products.
+- Initial stock and low-stock thresholds on newly created physical products.
+- Transactional checkout stock validation/decrement with inventory movement history.
+- Out-of-stock items cannot be added to carts; carts validate stock quantities.
+- E-books are not stock controlled.
+
+EXISTING DATABASE UPGRADE
+1. Keep the application stopped.
+2. In SSMS, select Bibliotheia and execute these scripts in order if not already run:
+   database/04_product_images.sql
+   database/05_order_delivery_tracking.sql
+   database/06_inventory_stock.sql
+3. Each migration is intended to be safe to rerun. Do not rerun 01_schema.sql or 03_seed.sql on an existing database.
+4. Copy the project files in this patch into the existing project and allow replacement. Preserve your local application.properties.
+5. In IntelliJ, reload Maven, run clean then package, and restart the application.
+6. Admin Dashboard now includes Inventory. Set initial quantities for existing physical products before accepting their orders. Products with stock_quantity NULL are shown as Not configured and cannot be checked out until stock is entered.
+
+IMPORTANT
+- Checkout is still simulated; it does not collect payment.
+- Carrier tracking is manually entered by an admin. There is no live courier integration.
+- The migration deliberately does not invent stock quantities for existing items. Set accurate counts in Admin > Inventory.
+
+- Administrators can cancel orders that have not shipped. The cancellation procedure restores physical stock and reverses the related royalty accrual; shipped/delivered orders are protected from cancellation.

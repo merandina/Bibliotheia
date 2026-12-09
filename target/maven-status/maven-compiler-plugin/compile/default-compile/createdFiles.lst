@@ -1,0 +1,5 @@
+com\bibliotheia\PasswordConfig.class
+com\bibliotheia\ApiExceptionHandler.class
+com\bibliotheia\BibliotheiaApplication.class
+com\bibliotheia\ProductImageResourceConfig.class
+com\bibliotheia\ApiController.class

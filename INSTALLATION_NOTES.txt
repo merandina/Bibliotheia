@@ -1,0 +1,49 @@
+BIBLIOTHEIA — SEARCH, CUSTOMER ORDER TRACKING, INVENTORY AND STOCK UPDATE
+
+WHAT THIS UPDATE ADDS
+- Admin overview search across products, inventory, categories, users, orders, print orders, reviews and manuscript submissions.
+- Search/filter controls on each admin management section.
+- Search in the public product catalogue and product reviews.
+- READER and AUTHOR accounts both have My Orders, order search, order details and per-item fulfilment information.
+- Admins can enter print/shipping/delivery statuses, carrier and tracking number.
+- Physical inventory management for PRINT and MERCH products, including on-hand quantity, low-stock threshold, low/out/not-configured statuses and movement history.
+- E-books are digital and do not use physical stock.
+- Add-to-cart and cart quantity changes validate stock.
+- Successful checkout validates and decrements physical inventory inside the SQL Server transaction and records a SALE movement. A failed checkout does not decrement stock.
+- Admins can cancel unshipped orders. Cancellation restores inventory when that order has a recorded SALE movement, reverses the associated royalty accrual, and marks print jobs cancelled. Shipped/delivered orders cannot be cancelled.
+
+INSTALL INTO AN EXISTING PROJECT
+1. Stop the Spring Boot application in IntelliJ.
+2. Extract this ZIP.
+3. Copy its src, database, docs, pom.xml and README files into the existing Bibliotheia project root; allow the updated files to replace the old ones.
+4. Do NOT replace your local application.properties. The patch does not include it.
+5. Preserve your existing uploads folder, especially uploads/product-images. Do not overwrite or delete it.
+
+DATABASE UPGRADE (SQL SERVER MANAGEMENT STUDIO)
+1. Select the existing Bibliotheia database.
+2. Execute these upgrade scripts in this order:
+   database/04_product_images.sql
+   database/05_order_delivery_tracking.sql
+   database/06_inventory_stock.sql
+3. The migration scripts are designed to be safe to rerun. Do not rerun 01_schema.sql or 03_seed.sql against an existing populated database.
+4. The 06 migration adds stock fields, an inventory movement ledger, safe checkout stock validation/decrement, and order cancellation/restocking. It does not invent stock counts for existing products.
+
+REBUILD
+1. In IntelliJ, reload Maven projects.
+2. Run Maven Lifecycle clean.
+3. Run Maven Lifecycle package.
+4. Confirm BUILD SUCCESS.
+5. Run BibliotheiaApplication.java and refresh Chrome with Ctrl+Shift+R.
+
+IMPORTANT FIRST INVENTORY SETUP
+- Open Admin Dashboard > Inventory.
+- Existing PRINT and MERCH records will show Not configured, because their actual on-hand counts were not provided. Enter the real quantities for each physical product and save.
+- Until a physical product's stock is configured, customers cannot add it to cart or check out with it.
+- E-books remain unlimited and do not require a stock number.
+- The stock threshold is the quantity at which the dashboard flags an item as Low stock.
+
+LIMITATIONS
+- Checkout remains simulated; no payment provider is connected.
+- Carrier and delivery statuses are manually updated by an administrator. There is no live courier API integration.
+- Inventory is decremented at successful simulated checkout. Items in a cart do not reserve stock; checkout is the final transaction and prevents overselling.
+- An administrator can cancel an order only before any physical item in that order has shipped or been delivered. The procedure restores only stock that was previously deducted by this inventory version, avoiding inflation from older orders.
